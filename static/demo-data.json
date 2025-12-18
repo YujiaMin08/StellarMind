@@ -1,0 +1,133 @@
+{
+  "demo_topics": {
+    "apple": {
+      "animation": "/static/demo/animations/apple.html",
+      "image": "/static/demo/images/apple.png",
+      "video": "/static/demo/videos/apple.mp4",
+      "explanation": "Apple 是一个非常常用的英语单词，指蔷薇科的圆形果实。它不仅是日常生活中最常见的水果之一，在英语文化中也有很多引申含义。比如 'the apple of one's eye'（掌上明珠）表示珍爱的人或物。苹果富含营养，在世界各地都广受欢迎。",
+      "expansions": [
+        {
+          "id": "exp-1",
+          "label": "fruit",
+          "labelZh": "水果",
+          "type": "category",
+          "description": "Category that apple belongs to",
+          "descriptionZh": "苹果所属的类别"
+        },
+        {
+          "id": "exp-2",
+          "label": "tree",
+          "labelZh": "树",
+          "type": "source",
+          "description": "Where apples grow",
+          "descriptionZh": "苹果生长的地方"
+        },
+        {
+          "id": "exp-3",
+          "label": "red",
+          "labelZh": "红色",
+          "type": "color",
+          "description": "Common color of apples",
+          "descriptionZh": "苹果的常见颜色"
+        },
+        {
+          "id": "exp-4",
+          "label": "sweet",
+          "labelZh": "甜的",
+          "type": "taste",
+          "description": "Taste characteristic",
+          "descriptionZh": "味道特征"
+        },
+        {
+          "id": "exp-5",
+          "label": "healthy",
+          "labelZh": "健康的",
+          "type": "property",
+          "description": "Health benefit",
+          "descriptionZh": "健康属性"
+        }
+      ]
+    },
+    "勾股定理": {
+      "animation": "/static/demo/animations/勾股定理.html",
+      "image": "/static/demo/images/勾股定理.png",
+      "video": "/static/demo/videos/勾股定理.mp4",
+      "explanation": "勾股定理，也称为毕达哥拉斯定理，描述的是在一个直角三角形中，两条直角边长之间存在的特殊关系。它的定义非常简洁：直角三角形两条直角边长度的平方和，等于斜边长度的平方。如果用字母表示，两条直角边分别为 a 和 b，斜边为 c，那么勾股定理就可以写成公式：a² + b² = c²。",
+      "expansions": [
+        {
+          "id": "exp-1",
+          "label": "Pythagorean Theorem Proof",
+          "labelZh": "毕达哥拉斯证明",
+          "type": "proof",
+          "description": "Various geometric proofs",
+          "descriptionZh": "几何证明方法"
+        },
+        {
+          "id": "exp-2",
+          "label": "Applications",
+          "labelZh": "实际应用",
+          "type": "application",
+          "description": "Real-world uses",
+          "descriptionZh": "建筑、导航等应用"
+        },
+        {
+          "id": "exp-3",
+          "label": "Trigonometry",
+          "labelZh": "三角函数",
+          "type": "related",
+          "description": "Connection to trig",
+          "descriptionZh": "与三角函数的关系"
+        }
+      ]
+    },
+    "冒泡排序": {
+      "animation": "/static/demo/animations/冒泡排序.html",
+      "image": "/static/demo/images/冒泡排序.png",
+      "video": "/static/demo/videos/冒泡排序.mp4",
+      "explanation": "冒泡排序是一种简单的排序算法。它重复地遍历要排序的列表，比较相邻的元素，如果顺序错误就交换它们。这个过程会持续进行，直到整个列表都排序完成。因为较大的元素会像气泡一样逐渐'冒泡'到列表的末尾，所以叫做冒泡排序。",
+      "expansions": [
+        {
+          "id": "exp-1",
+          "label": "Time Complexity",
+          "labelZh": "时间复杂度",
+          "type": "analysis",
+          "description": "O(n²) worst case",
+          "descriptionZh": "最坏情况 O(n²)"
+        },
+        {
+          "id": "exp-2",
+          "label": "Optimization",
+          "labelZh": "优化方法",
+          "type": "improvement",
+          "description": "Early termination",
+          "descriptionZh": "提前终止优化"
+        }
+      ]
+    },
+    "量子纠缠": {
+      "animation": "/static/demo/animations/量子纠缠.html",
+      "image": "/static/demo/images/量子纠缠.png",
+      "video": "/static/demo/videos/量子纠缠.mp4",
+      "explanation": "量子纠缠是量子力学中的一种现象，指两个或多个量子系统之间存在的特殊关联。当粒子发生纠缠后，无论它们相距多远，对其中一个粒子的测量都会瞬间影响另一个粒子的状态。这种'超距作用'让爱因斯坦感到不安，他称之为'幽灵般的超距作用'。",
+      "expansions": [
+        {
+          "id": "exp-1",
+          "label": "EPR Paradox",
+          "labelZh": "EPR 佯谬",
+          "type": "history",
+          "description": "Einstein's thought experiment",
+          "descriptionZh": "爱因斯坦的思想实验"
+        },
+        {
+          "id": "exp-2",
+          "label": "Quantum Computing",
+          "labelZh": "量子计算",
+          "type": "application",
+          "description": "Using entanglement",
+          "descriptionZh": "利用纠缠进行计算"
+        }
+      ]
+    }
+  }
+}
+

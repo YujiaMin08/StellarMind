@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>牛顿第一定律 - Newton's First Law</title>
+    <style>
+        /* --- 基础设置 --- */
+        :root {
+            --bg-grass: #e0f7fa;
+            --bg-space: #1a237e;
+            --ground-grass: #81c784;
+            --ground-ice: #b3e5fc;
+            --ball-color: #ff7043;
+            --text-primary: #37474f;
+            --text-light: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- 舞台容器 (16:9 比例) --- */
+        #stage {
+            width: 960px;
+            height: 540px;
+            background: var(--bg-grass);
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            transition: background 2s ease;
+        }
+
+        /* --- 背景元素 --- */
+        .sky-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            background: #fff;
+            border-radius: 50px;
+            opacity: 0.8;
+            transition: opacity 1s;
+        }
+        .cloud:nth-child(1) { top: 10%; left: 10%; width: 100px; height: 40px; }
+        .cloud:nth-child(2) { top: 20%; left: 80%; width: 120px; height: 50px; }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        /* 网格线 (用于表现空间感) */
+        .grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        /* --- 地面 --- */
+        #ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 140px;
+            background: var(--ground-grass);
+            transition: background 1.5s ease, transform 1.5s ease, opacity 1s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 地面纹理 */
+        #ground::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: rgba(0,0,0,0.05);
+        }
+
+        /* --- 主角：小球 --- */
+        #ball-container {
+            position: absolute;
+            bottom: 140px; /* 放在地面上 */
+            left: 100px;
+            width: 60px;
+            height: 60px;
+            z-index: 20;
+            /* 初始状态 */
+        }
+
+        #ball {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #ffab91, var(--ball-color));
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* 球的滚动纹理，以便看出旋转 */
+        #ball::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: rgba(255,255,255,0.4);
+            transform: rotate(45deg);
+        }
+
+        /* 阴影 */
+        #shadow {
+            position: absolute;
+            bottom: 130px;
+            left: 110px;
+            width: 40px;
+            height: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            z-index: 15;
+            transition: opacity 0.5s, transform 0.5s;
+            filter: blur(2px);
+        }
+
+        /* --- 外力指示器 (手/箭头) --- */
+        #hand {
+            position: absolute;
+            bottom: 150px;
+            left: -100px; /* 初始在屏幕外 */
+            font-size: 60px;
+            opacity: 0.9;
+            z-index: 25;
+            transition: left 0.5s ease;
+        }
+
+        .force-arrow {
+            position: absolute;
+            height: 4px;
+            background: #d32f2f;
+            z-index: 25;
+            display: none;
+            align-items: center;
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .force-arrow::after {
+            content: '';
+            position: absolute;
+            border: 6px solid transparent;
+        }
+        /* 摩擦力向左 */
+        #friction-arrow {
+            bottom: 180px;
+            right: 100%; /* 相对于球 */
+            width: 0px;
+            transform-origin: right center;
+        }
+        #friction-arrow::after {
+            border-right-color: #d32f2f;
+            right: 100%;
+            top: -4px;
+        }
+        
+        /* --- 文字/字幕系统 --- */
+        .overlay-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        #main-title {
+            top: 35%;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+        }
+
+        #subtitle-container {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+        }
+
+        .subtitle-box {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 15px 30px;
+            border-radius: 30px;
+            display: inline-block;
+            max-width: 80%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .sub-en {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .sub-cn {
+            color: #ffd54f;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        /* --- 标签 --- */
+        .label {
+            position: absolute;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #555;
+            opacity: 0;
+            transition: opacity 0.5s;
+            bottom: 150px;
+            z-index: 5;
+        }
+
+        /* --- 动画关键帧 --- */
+        @keyframes roll {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 结束画面的公式 */
+        #formula {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: #fff;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            opacity: 0;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            z-index: 60;
+        }
+
+        /* 进度条 */
+        #progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #ff7043;
+            width: 0%;
+            z-index: 200;
+            transition: width 0.1s linear;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="stage">
+        <!-- 天空背景元素 -->
+        <div class="sky-elements">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <!-- 星星将通过JS生成 -->
+            <div class="grid-lines"></div>
+        </div>
+
+        <!-- 标题层 -->
+        <div id="main-title" class="overlay-text">
+            Newton's First Law<br>
+            <span style="font-size: 24px; font-weight: normal; margin-top:10px; display:block;">牛顿第一定律</span>
+        </div>
+
+        <!-- 物理公式 -->
+        <div id="formula">
+            F<sub>net</sub> = 0 &nbsp;&rArr;&nbsp; a = 0
+        </div>
+
+        <!-- 场景元素 -->
+        <div id="ground">
+            <div class="label" id="ground-label" style="bottom: 10px;">Grass / 草地</div>
+        </div>
+
+        <div id="hand">👈</div>
+        
+        <div id="ball-container">
+            <div id="ball"></div>
+            <!-- 附着在球上的摩擦力箭头 -->
+            <div id="friction-arrow" class="force-arrow" style="position: absolute; bottom: 50%; left: -60px; width: 50px;">Friction</div>
+        </div>
+        
+        <div id="shadow"></div>
+
+        <!-- 字幕 -->
+        <div id="subtitle-container">
+            <div class="subtitle-box">
+                <div class="sub-en" id="txt-en"></div>
+                <div class="sub-cn" id="txt-cn"></div>
+            </div>
+        </div>
+
+        <div id="progress-bar"></div>
+    </div>
+
+    <script>
+        // --- 导演控制中心 ---
+        
+        const elements = {
+            stage: document.getElementById('stage'),
+            ballContainer: document.getElementById('ball-container'),
+            ball: document.getElementById('ball'),
+            shadow: document.getElementById('shadow'),
+            ground: document.getElementById('ground'),
+            groundLabel: document.getElementById('ground-label'),
+            hand: document.getElementById('hand'),
+            frictionArrow: document.getElementById('friction-arrow'),
+            title: document.getElementById('main-title'),
+            txtEn: document.getElementById('txt-en'),
+            txtCn: document.getElementById('txt-cn'),
+            subBox: document.querySelector('.subtitle-box'),
+            clouds: document.querySelectorAll('.cloud'),
+            grid: document.querySelector('.grid-lines'),
+            formula: document.getElementById('formula'),
+            progressBar: document.getElementById('progress-bar')
+        };
+
+        // 辅助函数：生成星星
+        function createStars() {
+            for(let i=0; i<50; i++) {
+                let star = document.createElement('div');
+                star.className = 'star';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                document.querySelector('.sky-elements').appendChild(star);
+            }
+        }
+        createStars();
+
+        // 辅助函数：等待
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // 辅助函数：设置字幕
+        function setSubtitle(en, cn) {
+            elements.txtEn.style.opacity = 0;
+            elements.txtCn.style.opacity = 0;
+            
+            setTimeout(() => {
+                elements.txtEn.innerText = en;
+                elements.txtCn.innerText = cn;
+                elements.txtEn.style.opacity = 1;
+                elements.txtCn.style.opacity = 1;
+            }, 300);
+        }
+
+        // 辅助函数：重置位置
+        function resetBallPosition() {
+            elements.ballContainer.style.transition = 'none';
+            elements.ballContainer.style.left = '100px';
+            elements.ball.style.animation = 'none';
+            // 强制重绘
+            void elements.ballContainer.offsetWidth; 
+        }
+
+        // --- 动画剧本 ---
+
+        async function startAnimation() {
+            const totalDuration = 35000; // 35秒总时长用于进度条
+            let startTime = Date.now();
+            
+            // 进度条逻辑
+            const progressInterval = setInterval(() => {
+                let elapsed = Date.now() - startTime;
+                let pct = Math.min((elapsed / totalDuration) * 100, 100);
+                elements.progressBar.style.width = pct + '%';
+                if(pct >= 100) clearInterval(progressInterval);
+            }, 100);
+
+            // Hide subtitles initially
+            elements.subBox.style.opacity = 0;
+
+            // 1. 序幕 (0s - 4s)
+            elements.title.style.opacity = 1;
+            await sleep(3000);
+            elements.title.style.opacity = 0;
+            await sleep(1000);
+
+            // 2. 场景一：草地 (常识) (4s - 12s)
+            elements.subBox.style.opacity = 1;
+            setSubtitle("In our daily life, objects stop moving naturally.", "在日常生活中，物体似乎自然就会停下来。");
+            
+            // 手推球
+            await sleep(1000);
+            elements.hand.style.left = '40px'; // 手出现
+            await sleep(500);
+            elements.hand.style.left = '100px'; // 推动
+            await sleep(200);
+            elements.hand.style.left = '-100px'; // 手消失
+
+            // 球运动 - 高阻力
+            elements.ballContainer.style.transition = 'left 4s cubic-bezier(0.1, 0.7, 1.0, 1.0)'; // 快速减速
+            elements.ballContainer.style.left = '500px';
+            
+            elements.ball.style.animation = 'roll 4s cubic-bezier(0.1, 0.7, 1.0, 1.0) forwards';
+            
+            // 显示摩擦力
+            elements.frictionArrow.style.display = 'flex';
+            elements.frictionArrow.style.width = '80px'; // 大阻力
+            elements.frictionArrow.innerText = "Friction";
+            
+            await sleep(2000);
+            setSubtitle("Aristotle thought: 'Rest' is the natural state.", "亚里士多德认为：‘静止’是物体的自然归宿。");
+            await sleep(2500);
+            
+            // 球停下了
+            elements.frictionArrow.style.display = 'none';
+            await sleep(1500);
+
+            // 3. 场景二：冰面 (伽利略实验) (12s - 20s)
+            // 切换场景风格
+            setSubtitle("But what if we make the surface smoother?", "但如果我们让地面变得更光滑呢？");
+            elements.ground.style.background = 'var(--ground-ice)';
+            elements.stage.style.background = '#e1f5fe'; // 冰天雪地的天空
+            elements.groundLabel.innerText = "Ice / 冰面";
+            elements.groundLabel.style.opacity = 1;
+            
+            resetBallPosition();
+            await sleep(2000);
+
+            // 再次推球
+            elements.hand.style.left = '40px';
+            await sleep(500);
+            elements.hand.style.left = '100px';
+            await sleep(200);
+            elements.hand.style.left = '-100px';
+
+            // 球运动 - 低阻力
+            setSubtitle("Less friction means it travels much further.", "摩擦力越小，物体运动得就越远。");
+            elements.ballContainer.style.transition = 'left 6s cubic-bezier(0.25, 0.46, 0.45, 0.94)'; // 缓慢减速
+            elements.ballContainer.style.left = '850px';
+            elements.ball.style.animation = 'roll 6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+
+            // 显示小摩擦力
+            elements.frictionArrow.style.display = 'flex';
+            elements.frictionArrow.style.width = '30px'; // 小阻力
+            elements.frictionArrow.innerText = ""; // 不显示文字，只显示小箭头
+            
+            await sleep(4000);
+            elements.groundLabel.style.opacity = 0;
+            elements.frictionArrow.style.display = 'none';
+
+            // 4. 场景三：太空 (牛顿的理想实验) (20s - 30s)
+            setSubtitle("Now, imagine a place with zero friction...", "现在，想象一个完全没有摩擦力的地方……");
+            
+            // 视觉切换到太空
+            elements.stage.style.background = 'var(--bg-space)';
+            elements.ground.style.transform = 'translateY(200px)'; // 地面下沉消失
+            elements.shadow.style.opacity = 0; // 阴影消失
+            elements.clouds.forEach(c => c.style.opacity = 0);
+            
+            // 星星出现
+            document.querySelectorAll('.star').forEach(s => s.style.opacity = Math.random());
+            elements.grid.style.opacity = 0.3; // 空间网格
+            
+            resetBallPosition();
+            // 让球看起来浮起来一点
+            elements.ballContainer.style.bottom = '240px'; 
+            
+            await sleep(3000);
+
+            setSubtitle("Without resistance, it will never stop.", "如果没有阻力，它将永远不会停下。");
+            
+            // 轻轻一推
+            elements.hand.style.bottom = '250px';
+            elements.hand.style.left = '40px';
+            await sleep(500);
+            elements.hand.style.left = '100px';
+            await sleep(200);
+            elements.hand.style.left = '-100px';
+
+            // 匀速直线运动
+            // 这里我们用 JS 动画或者 linear transition，为了表现它是无限的，我们让它穿过屏幕
+            elements.ballContainer.style.transition = 'left 10s linear';
+            elements.ballContainer.style.left = '1200px'; // 飞出屏幕
+            elements.ball.style.animation = 'roll 10s linear infinite';
+            
+            // 球体轻微浮动效果
+            elements.ballContainer.style.animation = 'float 6s ease-in-out infinite';
+
+            await sleep(4000);
+            setSubtitle("This is Inertia. Objects keep their state of motion.", "这就是惯性。物体会保持它们原本的运动状态。");
+            
+            // 5. 总结 (30s - End)
+            await sleep(5000);
+            
+            // 清场，显示总结
+            setSubtitle("Newton's First Law", "牛顿第一定律");
+            
+            // 淡出背景网格
+            elements.grid.style.opacity = 0.1;
+            
+            // 显示公式
+            elements.formula.style.opacity = 1;
+            
+            await sleep(2000);
+            setSubtitle("Unless acted upon by an unbalanced force.", "除非受到非平衡力的作用，否则动者恒动，静者恒静。");
+
+        }
+
+        // 启动
+        window.onload = startAnimation;
+
+    </script>
+</body>
+</html>

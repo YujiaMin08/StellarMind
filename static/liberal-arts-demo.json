@@ -1,0 +1,145 @@
+{
+  "liberal_arts_demos": {
+    "舌头舔冰": {
+      "scene_title": "冰与火之歌：舌头与金属的亲密接触",
+      "core_question": "为什么冬天如果用舌头舔金属，舌头会粘在金属上？",
+      "animation_path": "/static/demo/animations/舌头舔冰.html",
+      "visual_explanation": {
+        "summary": "在极低温度下，金属因其高热传导率迅速带走舌头表面的热量。舌头上的唾液（水分）在短时间内温度骤降至冰点以下，瞬间结冰。结冰后的水分将舌头与金属表面牢牢粘合在一起，形成一座微观的'冰桥'。",
+        "steps": [
+          "① 金属吸热：金属的热传导系数极高，舌头一接触，热量迅速流失。",
+          "② 唾液结冰：舌头表面的水分温度骤降，达到冰点并迅速凝固。",
+          "③ 粘合形成：冰层充当'胶水'，将舌头黏膜与金属表面牢固粘合。"
+        ]
+      },
+      "disciplines": [
+        {
+          "id": "physics-heat",
+          "name": "物理学（热学）",
+          "code": "physics_heat",
+          "discipline": "Physics (Thermodynamics)",
+          "discipline_zh": "物理学（热学）",
+          "core_concept": "热传导（Thermal Conduction）",
+          "explanation": "金属是热的良导体。当舌头（约 37°C）接触冰冷的金属（例如 -20°C），金属会迅速从舌头表面吸收大量热量。热传导速率取决于材料的热导率。金属的热导率远高于木头或塑料，因此金属能在极短时间内带走舌头的热量。",
+          "analysis_zh": "金属导热系数大 → 舌头的热量被迅速带走 → 表面温度骤降。",
+          "key_formula_or_fact": "热流量 Q = -kA(dT/dx)，k 是热导率，金属的 k 值约为塑料的 1000 倍",
+          "key_concepts_zh": ["热传导", "导热系数", "温度梯度"]
+        },
+        {
+          "id": "physics-phase",
+          "name": "物理学（相变）",
+          "code": "physics_phase",
+          "discipline": "Physics (Phase Transition)",
+          "discipline_zh": "物理学（相变）",
+          "core_concept": "水的固态转变",
+          "explanation": "舌头表面水分结冰（液态→固态）→ 冰把舌头"固定"在金属上。",
+          "analysis_zh": "舌头表面有唾液（主要成分是水）。水在 0°C 时开始结冰（凝固点）。当唾液的温度在短时间内被金属带走，降至 0°C 以下，水分子从液态转变为固态（冰）。",
+          "key_formula_or_fact": "水的凝固点：0°C (273.15 K)，凝固潜热：334 kJ/kg",
+          "key_concepts_zh": ["相变", "凝固点", "潜热"]
+        },
+        {
+          "id": "chem-material",
+          "name": "化学/材料（表面作用）",
+          "code": "chem_material",
+          "discipline": "Chemistry (Surface Interaction)",
+          "discipline_zh": "化学/材料（表面作用）",
+          "core_concept": "冰与金属粗糙表面发生粘附/嵌合",
+          "explanation": "冰与金属粗糙表面发生粘附/嵌合，增加"黏住"的效果。",
+          "analysis_zh": "冰与金属粗糙表面发生粘附/嵌合，增加"黏住"的效果。",
+          "key_formula_or_fact": "微观表面粗糙度增加接触面积，增强粘附力",
+          "key_concepts_zh": ["表面粘附", "粗糙度", "嵌合效应"]
+        },
+        {
+          "id": "biology",
+          "name": "生物学（皮肤/黏膜损伤）",
+          "code": "biology",
+          "discipline": "Biology (Mucosa Injury)",
+          "discipline_zh": "生物学（皮肤/黏膜损伤）",
+          "core_concept": "黏膜组织与唾液",
+          "explanation": "硬拽会撕裂黏膜；温度骤降还会增加冻伤风险。",
+          "analysis_zh": "舌头表面覆盖着黏膜组织，含有大量的毛细血管和唾液腺分泌物。唾液的水分含量很高（约 99%）。在正常温度下，唾液保持湿润，起润滑作用。但在极低温环境下，水分结冰，黏膜失去了弹性和保护层，容易受到损伤。",
+          "key_formula_or_fact": "唾液成分：99% 水 + 1% 蛋白质/电解质",
+          "key_concepts_zh": ["黏膜组织", "唾液成分", "冻伤风险"]
+        }
+      ]
+    },
+    "洋葱流泪": {
+      "scene_title": "洋葱的化学防御：一场眼泪的生化战",
+      "core_question": "为什么切洋葱的时候会忍不住流泪？",
+      "animation_path": "/static/demo/animations/洋葱流泪.html",
+      "visual_explanation": {
+        "summary": "洋葱在生长过程中，细胞内积累了含硫化合物作为天然防御机制。当刀切破洋葱时，细胞破裂，释放出酶（蒜氨酸酶）。这种酶与洋葱中的硫化物发生化学反应，生成一种挥发性气体：丙烯醛。这种气体溶于眼睛表面的泪液中，形成稀硫酸，刺激眼睛，触发泪腺分泌泪水以冲洗刺激物。",
+        "steps": [
+          "① 细胞破裂：切洋葱时，细胞壁被破坏，释放酶和硫化物。",
+          "② 化学反应：蒜氨酸酶催化反应，生成挥发性的丙烯醛气体。",
+          "③ 刺激眼睛：气体飘到眼睛，溶于泪液，形成刺激性化合物，触发流泪反射。"
+        ]
+      },
+      "disciplines": [
+        {
+          "id": "biology-plant",
+          "name": "生物学（植物组织）",
+          "code": "biology_plant",
+          "discipline": "Biology (Plant Tissue)",
+          "discipline_zh": "生物学（植物组织）",
+          "core_concept": "植物防御机制",
+          "explanation": "切开细胞 → 储存物质和酶混到一起。",
+          "analysis_zh": "洋葱的含硫化合物其实是它的'化学武器'，用来抵御害虫和捕食者。当昆虫咬噬洋葱时，这种刺激性物质会让它们退避三舍。人类切洋葱时触发了同样的防御反应。这是植物在漫长进化中形成的自我保护策略。",
+          "key_formula_or_fact": "进化策略：含硫化合物 → 刺激性 → 驱赶捕食者",
+          "key_concepts_zh": ["植物防御", "细胞破裂", "化学武器"]
+        },
+        {
+          "id": "chemistry",
+          "name": "化学（反应生成刺激物）",
+          "code": "chemistry",
+          "discipline": "Chemistry (Enzymatic Reaction)",
+          "discipline_zh": "化学（反应生成刺激物）",
+          "core_concept": "酶促反应",
+          "explanation": "细胞内容物反应生成刺激性挥发物 → 飘到眼睛。",
+          "analysis_zh": "洋葱细胞内含有硫化物和蒜氨酸酶。平时它们分开存储。切洋葱时，细胞破裂，酶与底物相遇，发生反应：生成丙烯醛（刺激性气体）。这是一种挥发性很强的气体，能迅速扩散到空气中。",
+          "key_formula_or_fact": "反应式：蒜氨酸 + 酶 → 丙烯醛 + 其他产物",
+          "key_concepts_zh": ["酶促反应", "硫化物", "挥发性气体"]
+        },
+        {
+          "id": "biology-reflex",
+          "name": "生物学（人体反射）",
+          "code": "biology_reflex",
+          "discipline": "Biology (Human Reflex)",
+          "discipline_zh": "生物学（人体反射）",
+          "core_concept": "泪腺反射",
+          "explanation": "刺激角膜/结膜 → 泪腺启动保护反射 → 流泪冲洗。",
+          "analysis_zh": "当丙烯醛气体接触到眼睛表面（角膜），它会溶解在泪液中，形成一种弱酸性物质。这种化学刺激被眼睛表面的感觉神经（三叉神经）检测到，发送信号到大脑。大脑命令泪腺分泌大量泪水，试图冲洗掉刺激物。这是一种保护性反射。",
+          "key_formula_or_fact": "反射弧：角膜刺激 → 三叉神经 → 大脑 → 泪腺分泌",
+          "key_concepts_zh": ["泪腺反射", "三叉神经", "保护机制"]
+        },
+        {
+          "id": "physics",
+          "name": "物理学（扩散/挥发）",
+          "code": "physics",
+          "discipline": "Physics (Diffusion)",
+          "discipline_zh": "物理学（扩散/挥发）",
+          "core_concept": "气体扩散",
+          "explanation": "挥发物扩散到空气中；温度、切碎程度会影响挥发速度。",
+          "analysis_zh": "挥发物扩散到空气中；温度、切碎程度会影响挥发速度。",
+          "key_formula_or_fact": "扩散速率与温度、浓度梯度成正比",
+          "key_concepts_zh": ["气体扩散", "挥发速度", "温度影响"]
+        }
+      ]
+    },
+    "牛郎织女": {
+      "scene_title": "牛郎织女",
+      "core_question": "牛郎织女的故事蕴含了哪些跨学科的深层含义？",
+      "perspectives": [
+        {
+          "id": "lit-1",
+          "discipline": "Literature",
+          "discipline_zh": "文学",
+          "analysis_en": "The story symbolizes the tension between love and fate.",
+          "analysis_zh": "故事象征着爱情与命运的冲突，分离与相聚的永恒主题。",
+          "key_concepts": ["Love vs. Duty"],
+          "key_concepts_zh": ["爱情与责任"]
+        }
+      ]
+    }
+  }
+}

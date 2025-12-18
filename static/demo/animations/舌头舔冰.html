@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>为什么舌头会粘在金属上？Why Tongue Sticks to Metal?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;700&family=Roboto:wght@300;500&display=swap');
+
+        :root {
+            --bg-color: #ecf0f3;
+            --metal-color: #d1d9e6;
+            --metal-shadow: #b8c2cc;
+            --metal-highlight: #ffffff;
+            --tongue-base: #ff9a9e;
+            --tongue-frozen: #a18cd1;
+            --heat-color: #fad0c4;
+            --ice-color: #a1c4fd;
+            --text-color: #4a5568;
+            --accent-red: #ff6b6b;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #2d3436;
+            font-family: 'Roboto', 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+        }
+
+        /* 电影容器 */
+        #stage {
+            width: 960px;
+            height: 540px;
+            background: var(--bg-color);
+            position: relative;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* 背景元素：雪花 */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(550px); }
+        }
+
+        /* 主要物体：金属杆 */
+        .pole {
+            position: absolute;
+            left: 200px;
+            top: 0;
+            bottom: 0;
+            width: 120px;
+            background: linear-gradient(90deg, #cfd9df 0%, #e2ebf0 50%, #cfd9df 100%);
+            box-shadow: inset 10px 0 20px rgba(0,0,0,0.1), 10px 0 20px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        /* 金属微观纹理 (初始隐藏) */
+        .pole-texture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%239caebf' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        /* 主要物体：舌头 */
+        .tongue-wrapper {
+            position: absolute;
+            right: -150px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            height: 100px;
+            z-index: 20;
+            transition: right 1.5s ease-out;
+        }
+
+        .tongue {
+            width: 100%;
+            height: 100%;
+            background: var(--tongue-base);
+            border-radius: 50px 0 0 50px;
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: background 2s;
+        }
+        
+        /* 舌头表面的水层 */
+        .water-layer {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 100%;
+            background: rgba(255,255,255,0.4);
+            filter: blur(5px);
+            opacity: 0.6;
+        }
+
+        /* 热量粒子 */
+        .heat-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff7675;
+            border-radius: 50%;
+            filter: blur(1px);
+            opacity: 0;
+        }
+
+        /* 冰晶结构 */
+        .ice-crystal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            opacity: 0;
+            z-index: 25;
+        }
+
+        /* 显微镜视图圈 */
+        .magnifier {
+            position: absolute;
+            left: 260px;
+            top: 150px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #e2ebf0;
+            overflow: hidden;
+            z-index: 50;
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .micro-metal {
+            width: 120%;
+            height: 100%;
+            background: #bdc3c7;
+            position: absolute;
+            left: -10%;
+            /* 制造粗糙表面 */
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 90% 90%, 80% 95%, 70% 85%, 60% 92%, 50% 88%, 40% 94%, 30% 86%, 20% 92%, 10% 88%, 0 100%);
+            bottom: 50%;
+        }
+
+        .micro-ice {
+            width: 120%;
+            height: 50%;
+            background: #a1c4fd;
+            position: absolute;
+            left: -10%;
+            bottom: 0;
+            opacity: 0;
+            /* 冰填充粗糙表面 */
+            clip-path: polygon(0 0, 10% -12%, 20% -8%, 30% -14%, 40% -6%, 50% -12%, 60% -8%, 70% -15%, 80% -5%, 90% -10%, 100% 0, 100% 100%, 0 100%);
+            transition: opacity 1s;
+        }
+
+        /* 标签/指示线 */
+        .label-line {
+            position: absolute;
+            background: var(--text-color);
+            height: 2px;
+            width: 0;
+            transform-origin: left;
+            z-index: 40;
+        }
+        .label-text {
+            position: absolute;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 8px;
+            border-radius: 4px;
+            opacity: 0;
+            z-index: 41;
+            white-space: nowrap;
+        }
+
+        /* 字幕区域 */
+        .subtitle-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 100;
+        }
+
+        .sub-cn {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .sub-en {
+            color: #ccc;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* 警告标志 */
+        .warning-icon {
+            position: absolute;
+            top: 50%;
+            left: 320px;
+            font-size: 40px;
+            color: var(--accent-red);
+            opacity: 0;
+            z-index: 60;
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent-red);
+            width: 0%;
+            z-index: 200;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="stage">
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- 背景雪花容器 -->
+    <div id="snow-container"></div>
+
+    <!-- 金属杆 -->
+    <div class="pole">
+        <div class="pole-texture"></div>
+    </div>
+
+    <!-- 舌头 -->
+    <div class="tongue-wrapper" id="tongueWrapper">
+        <div class="tongue" id="tongue">
+            <div class="water-layer"></div>
+        </div>
+    </div>
+
+    <!-- 显微镜视图 -->
+    <div class="magnifier" id="magnifier">
+        <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:10px; color:#666;">MICROSCOPIC VIEW</div>
+        <div class="micro-metal"></div>
+        <div class="micro-ice" id="microIce"></div>
+    </div>
+
+    <!-- 警告标志 -->
+    <div class="warning-icon" id="warningIcon">⚠️ CRITICAL!</div>
+
+    <!-- 标签容器 -->
+    <div id="labels"></div>
+
+    <!-- 字幕 -->
+    <div class="subtitle-box">
+        <div class="sub-cn" id="subCN"></div>
+        <div class="sub-en" id="subEN"></div>
+    </div>
+</div>
+
+<script>
+    // 工具函数：生成雪花
+    function createSnow() {
+        const container = document.getElementById('snow-container');
+        for(let i=0; i<30; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.style.left = Math.random() * 960 + 'px';
+            flake.style.width = flake.style.height = (Math.random() * 5 + 2) + 'px';
+            flake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            flake.style.animationDelay = Math.random() * 2 + 's';
+            container.appendChild(flake);
+        }
+    }
+
+    // 工具函数：等待
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // 工具函数：设置字幕
+    function setSubtitle(cn, en) {
+        document.getElementById('subCN').innerText = cn;
+        document.getElementById('subEN').innerText = en;
+    }
+
+    // 动画序列主控
+    async function startAnimation() {
+        createSnow();
+        const tongueWrapper = document.getElementById('tongueWrapper');
+        const tongue = document.getElementById('tongue');
+        const stage = document.getElementById('stage');
+        const progressBar = document.getElementById('progressBar');
+
+        // 模拟进度条
+        progressBar.style.transition = 'width 25s linear';
+        requestAnimationFrame(() => progressBar.style.width = '100%');
+
+        // --- 场景 0: 开场 ---
+        setSubtitle("冬日严寒，金属杆暴露在冷空气中。", "Winter is cold, and the metal pole is freezing.");
+        await wait(3000);
+
+        // --- 场景 1: 接触 ---
+        setSubtitle("当我们好奇地把舌头靠近金属...", "When we curiously approach the metal with our tongue...");
+        tongueWrapper.style.right = '640px'; // 移动到金属杆位置 (960 - 200 - 120 = 接触点在 320px左右)
+        // 实际上 right = 960 - (200 + 120) = 640 是对齐左边，我们要对齐杆子右侧
+        // 杆子在 left 200, width 120 -> right edge = 320.
+        // Stage width 960. Tongue right should be 960 - 320 = 640.
+        await wait(2000); // 移动时间
+
+        setSubtitle("舌头表面的水分接触到了冰冷的金属。", "Moisture on the tongue touches the cold metal.");
+        await wait(2000);
+
+        // --- 场景 2: 物理（热学） ---
+        setSubtitle("【物理-热学】金属导热极快，舌头的热量被瞬间吸走！", "[Physics-Thermodynamics] Metal conducts heat rapidly, stealing heat from the tongue!");
+        
+        // 生成热量粒子动画
+        for(let i=0; i<20; i++) {
+            setTimeout(() => {
+                const particle = document.createElement('div');
+                particle.className = 'heat-particle';
+                particle.style.left = '330px'; // 舌头尖端附近
+                particle.style.top = (250 + Math.random() * 40 - 20) + 'px';
+                particle.style.transition = 'all 0.8s ease-in';
+                stage.appendChild(particle);
+                
+                // 强制重绘
+                particle.offsetWidth; 
+
+                particle.style.opacity = 1;
+                particle.style.transform = 'translateX(-80px)'; // 移入金属内部
+                particle.style.opacity = 0; // 消失在金属里
+
+                setTimeout(() => particle.remove(), 1000);
+            }, i * 100);
+        }
+        await wait(2500);
+
+        // --- 场景 3: 物理（相变） ---
+        setSubtitle("【物理-相变】热量散失，表面的水瞬间结冰（液态→固态）。", "[Physics-Phase Change] Heat loss causes water to freeze instantly (Liquid → Solid).");
+        
+        // 舌头变色
+        tongue.style.background = 'linear-gradient(90deg, #a18cd1 0%, #ff9a9e 60%)';
+        
+        // 生成冰晶
+        for(let i=0; i<10; i++) {
+            const ice = document.createElement('div');
+            ice.className = 'ice-crystal';
+            ice.style.left = (310 + Math.random()*20) + 'px';
+            ice.style.top = (250 + Math.random()*60 - 30) + 'px';
+            ice.style.transform = `scale(${Math.random() * 0.5 + 0.5}) rotate(${Math.random()*360}deg)`;
+            stage.appendChild(ice);
+            
+            setTimeout(() => {
+                ice.style.transition = 'opacity 0.5s';
+                ice.style.opacity = 0.8;
+            }, i * 100);
+        }
+        await wait(3000);
+
+        // --- 场景 4: 化学/材料（表面） ---
+        setSubtitle("【材料学】仅仅结冰还不够，为什么卡得这么死？", "[Materials Science] Freezing isn't enough. Why is it stuck so tight?");
+        await wait(2000);
+        
+        // 放大镜出现
+        const magnifier = document.getElementById('magnifier');
+        magnifier.style.transform = 'scale(1)';
+        setSubtitle("放大来看，金属表面其实非常粗糙。", "Zooming in, the metal surface is actually very rough.");
+        await wait(3000);
+
+        // 冰填充
+        document.getElementById('microIce').style.opacity = 1;
+        document.getElementById('microIce').style.bottom = '50%'; // 向上生长填满缝隙
+        setSubtitle("冰渗入了金属的微小缝隙，形成了完美的“物理嵌合”。", "Ice fills the microscopic gaps, creating a perfect mechanical interlock.");
+        await wait(4000);
+
+        // 收起放大镜
+        magnifier.style.transform = 'scale(0)';
+        await wait(1000);
+
+        // --- 场景 5: 生物（损伤） ---
+        setSubtitle("【生物学】此时如果硬拉...", "[Biology] If you pull hard now...");
+        
+        // 尝试拉扯动画
+        tongueWrapper.style.transition = 'right 0.2s ease-in-out';
+        tongueWrapper.style.right = '630px'; // 往回拉一点点
+        tongue.style.transform = 'scaleX(1.1)'; // 拉伸变形
+        tongue.style.transformOrigin = 'left center';
+        
+        await wait(200);
+        tongueWrapper.style.right = '640px'; // 弹回
+        tongueWrapper.style.right = '625px'; // 再用力拉
+        tongue.style.transform = 'scaleX(1.2)';
+        
+        // 出现警告
+        const warn = document.getElementById('warningIcon');
+        warn.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        warn.style.opacity = 1;
+        warn.style.transform = 'translate(-50%, -50%) scale(1)';
+        
+        setSubtitle("千万别硬拽！会撕裂黏膜，造成严重流血损伤。", "DON'T PULL! It will tear the mucous membrane and cause bleeding.");
+        
+        // 舌头尖端变红
+        const hurtSpot = document.createElement('div');
+        hurtSpot.style.position = 'absolute';
+        hurtSpot.style.left = '0';
+        hurtSpot.style.top = '0';
+        hurtSpot.style.width = '20px';
+        hurtSpot.style.height = '100%';
+        hurtSpot.style.background = 'rgba(255, 0, 0, 0.5)';
+        hurtSpot.style.filter = 'blur(5px)';
+        tongue.appendChild(hurtSpot);
+
+        await wait(4000);
+
+        // --- 场景 6: 解决办法 ---
+        setSubtitle("正确做法：用温水缓慢浇淋连接处。", "Solution: Gently pour warm water over the connection.");
+        
+        // 恢复原状
+        warn.style.opacity = 0;
+        tongue.style.transform = 'scaleX(1)';
+        tongueWrapper.style.right = '640px'; // 保持粘住状态
+        
+        // 温水效果
+        const waterStream = document.createElement('div');
+        waterStream.style.position = 'absolute';
+        waterStream.style.left = '320px';
+        waterStream.style.top = '0';
+        waterStream.style.width = '10px';
+        waterStream.style.height = '0';
+        waterStream.style.background = 'rgba(200, 230, 255, 0.8)';
+        waterStream.style.zIndex = '30';
+        waterStream.style.transition = 'height 1s';
+        stage.appendChild(waterStream);
+        
+        // 强制重绘
+        waterStream.offsetWidth;
+        waterStream.style.height = '300px';
+
+        await wait(1500);
+        
+        // 融化
+        setSubtitle("冰融化成水，舌头自然脱落。", "The ice melts back into water, and the tongue releases.");
+        tongue.style.background = '#ff9a9e'; // 恢复颜色
+        hurtSpot.remove();
+        
+        // 移除冰晶
+        const crystals = document.querySelectorAll('.ice-crystal');
+        crystals.forEach(c => c.style.opacity = 0);
+
+        await wait(1000);
+        
+        // 离开
+        tongueWrapper.style.transition = 'right 1s ease-in';
+        tongueWrapper.style.right = '-200px'; // 收回
+
+        await wait(2000);
+        setSubtitle("科学原理，安全过冬。", "Understand the science, stay safe this winter.");
+        waterStream.style.opacity = 0;
+    }
+
+    // 启动
+    window.onload = startAnimation;
+
+</script>
+
+</body>
+</html>

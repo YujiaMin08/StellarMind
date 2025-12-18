@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勾股定理 - 动态演示</title>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- 引入 GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            /* 配色方案：柔和、现代、护眼 */
+            --bg-color: #F9F7F2; /* 暖米色背景 */
+            --text-main: #2D3436;
+            --text-sub: #636E72;
+            
+            /* 几何图形颜色 */
+            --color-a: #FF7675; /* 柔和红 (a边) */
+            --color-b: #74B9FF; /* 柔和蓝 (b边) */
+            --color-c: #FFEAA7; /* 柔和黄 (c边) */
+            --color-tri: #55EFC4; /* 三角形颜色 */
+            
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.08);
+            --shadow-hard: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Playfair Display', 'Noto Serif SC', serif;
+            overflow: hidden; /* 禁止滚动 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 电影幕布容器 (16:9) */
+        #stage {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            background: #ffffff;
+            box-shadow: var(--shadow-soft);
+            border-radius: 20px;
+            overflow: hidden;
+            transform-origin: center center;
+        }
+
+        /* 通用绝对定位元素 */
+        .abs {
+            position: absolute;
+        }
+
+        /* 字幕区域 */
+        #subtitle-container {
+            bottom: 60px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+            opacity: 0;
+        }
+
+        .subtitle-cn {
+            font-size: 32px;
+            color: var(--text-main);
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+        }
+
+        .subtitle-en {
+            font-size: 18px;
+            color: var(--text-sub);
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 标题场景 */
+        #scene-intro {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 80px;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 30px;
+            color: var(--text-sub);
+            font-weight: 400;
+            margin-top: 20px;
+        }
+
+        /* 几何演示区域 */
+        #scene-demo {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: none; /* 初始隐藏 */
+        }
+
+        /* 基础三角形 */
+        .triangle-group {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* SVG 样式 */
+        svg {
+            overflow: visible;
+        }
+        
+        .line {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+        .line-a { stroke: var(--color-a); }
+        .line-b { stroke: var(--color-b); }
+        .line-c { stroke: #FDCC6E; /* 深一点的黄以便看清线条 */ }
+
+        .label {
+            font-size: 24px;
+            font-weight: bold;
+            fill: var(--text-main);
+            opacity: 0;
+        }
+
+        /* 方块动画容器 */
+        .square {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: rgba(0,0,0,0.5);
+            opacity: 0;
+            box-shadow: var(--shadow-hard);
+        }
+        .sq-a { background-color: var(--color-a); }
+        .sq-b { background-color: var(--color-b); }
+        .sq-c { background-color: var(--color-c); }
+
+        /* 证明过程容器 (重排法) */
+        #proof-container {
+            width: 500px;
+            height: 500px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px dashed #dfe6e9;
+            background: #f1f2f6;
+            opacity: 0;
+            box-sizing: content-box; /* 确保边框不影响内部尺寸计算 */
+        }
+
+        /* 证明中的小部件 */
+        .proof-part {
+            position: absolute;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+        }
+        
+        .p-tri {
+            background-color: var(--color-tri);
+            /* 使用 clip-path 裁剪成三角形 */
+            /* 默认为直角三角形 */
+        }
+
+        .p-sq-c {
+            background-color: var(--color-c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #d35400;
+        }
+
+        /* 最终公式 */
+        #final-formula {
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            font-weight: bold;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            opacity: 0;
+            z-index: 20;
+        }
+        .term { opacity: 0; transform: translateY(20px); }
+        .t-a { color: var(--color-a); }
+        .t-b { color: var(--color-b); }
+        .t-c { color: #FDCB6E; text-shadow: 1px 1px 0px rgba(0,0,0,0.2); }
+        .t-op { color: var(--text-main); }
+
+        /* 装饰元素 */
+        .grid-bg {
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            opacity: 0;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="stage">
+        <!-- 背景网格 -->
+        <div class="grid-bg abs"></div>
+
+        <!-- 场景1: 开场白 -->
+        <div id="scene-intro" class="abs">
+            <h1>勾股定理</h1>
+            <h2>The Pythagorean Theorem</h2>
+        </div>
+
+        <!-- 场景2 & 3: 三角形与方块演示 -->
+        <div id="scene-demo" class="abs">
+            <!-- 基础SVG绘制层 -->
+            <svg class="abs" width="100%" height="100%" style="z-index: 5;">
+                <!-- 定义三角形: 假设 a=120, b=160, c=200 (3:4:5 比例) -->
+                <!-- 中心点大约在 640, 360 -->
+                <g id="main-triangle" transform="translate(580, 280)">
+                    <!-- 直角标记 -->
+                    <path d="M0,160 L30,160 L30,130" fill="none" stroke="#2d3436" stroke-width="2" opacity="0" id="right-angle"/>
+                    
+                    <!-- 边 -->
+                    <line x1="0" y1="160" x2="120" y2="160" class="line line-a" id="edge-a" />
+                    <line x1="0" y1="0" x2="0" y2="160" class="line line-b" id="edge-b" />
+                    <line x1="0" y1="0" x2="120" y2="160" class="line line-c" id="edge-c" />
+                    
+                    <!-- 标签 -->
+                    <text x="50" y="190" class="label" id="label-a">a</text>
+                    <text x="-30" y="90" class="label" id="label-b">b</text>
+                    <text x="70" y="70" class="label" id="label-c">c</text>
+                </g>
+            </svg>
+
+            <!-- 附着在边上的方块 (Div实现，方便做面积动画) -->
+            <!-- 位置需要根据 SVG 的 translate 和 尺寸 计算 -->
+            <!-- A方块: 120x120, 在底部 -->
+            <div class="square sq-a" id="sq-a" style="width:120px; height:120px; left: 580px; top: 444px;">a²</div>
+            <!-- B方块: 160x160, 在左侧 -->
+            <div class="square sq-b" id="sq-b" style="width:160px; height:160px; left: 416px; top: 280px;">b²</div>
+            <!-- C方块: 200x200, 在斜边, 需要旋转 -->
+            <!-- 旋转角度：tan(theta) = 160/120 = 4/3. angle ≈ 53.13 deg -->
+            <!-- 位置调整比较复杂，这里为了视觉效果，我们在动画后期直接生成证明容器，而不是旋转这个div -->
+        </div>
+
+        <!-- 场景4: 视觉证明 (重排法) -->
+        <!-- 容器大小: (a+b) = 120+160 = 280px. 为了视觉清晰，放大1.5倍 -->
+        <!-- Scale 1.5: a=180, b=240, c=300. Total=420 -->
+        <div id="proof-container" class="abs" style="width:420px; height:420px;">
+            <!-- 初始状态：中间是一个倾斜的 C方块 (空心或实心)，四周是4个三角形 -->
+            
+            <!-- 大方块 C^2 (我们将用背景色或者具体的div表示) -->
+            <!-- 这里我们玩一个魔术：背景是C^2的颜色，三角形盖在上面 -->
+            <div id="c-square-bg" class="abs" style="width:100%; height:100%; background:var(--color-c); z-index:1; display:flex; justify-content:center; align-items:center;">
+                <span style="font-size:40px; font-weight:bold; color:rgba(0,0,0,0.4); transform: rotate(-36.87deg);">c²</span>
+            </div>
+
+            <!-- 4个三角形 -->
+            <!-- a=180, b=240 -->
+            <!-- Tri 1: Top Left corner logic -->
+            <div class="proof-part p-tri" id="pt-1" style="width:180px; height:240px; top:0; left:0; clip-path: polygon(0 0, 100% 0, 0 100%); background: #81ecec; z-index:2;"></div>
+            <div class="proof-part p-tri" id="pt-2" style="width:240px; height:180px; top:0; right:0; clip-path: polygon(100% 0, 100% 100%, 0 0); background: #81ecec; z-index:2;"></div>
+            <div class="proof-part p-tri" id="pt-3" style="width:180px; height:240px; bottom:0; right:0; clip-path: polygon(100% 100%, 0 100%, 100% 0); background: #81ecec; z-index:2;"></div>
+            <div class="proof-part p-tri" id="pt-4" style="width:240px; height:180px; bottom:0; left:0; clip-path: polygon(0 100%, 0 0, 100% 100%); background: #81ecec; z-index:2;"></div>
+
+            <!-- 用于最后显示的 A^2 和 B^2 区域标记 (初始隐藏) -->
+            <div id="area-a-final" class="abs" style="width:180px; height:180px; top:0; left:0; background:var(--color-a); z-index:0; display:flex; justify-content:center; align-items:center; opacity:0;">
+                <span style="font-size:30px; font-weight:bold; color:white;">a²</span>
+            </div>
+            <div id="area-b-final" class="abs" style="width:240px; height:240px; bottom:0; right:0; background:var(--color-b); z-index:0; display:flex; justify-content:center; align-items:center; opacity:0;">
+                <span style="font-size:40px; font-weight:bold; color:white;">b²</span>
+            </div>
+        </div>
+
+        <!-- 场景5: 公式总结 -->
+        <div id="final-formula" class="abs">
+            <span class="term t-a">a²</span>
+            <span class="term t-op">+</span>
+            <span class="term t-b">b²</span>
+            <span class="term t-op">=</span>
+            <span class="term t-c">c²</span>
+        </div>
+
+        <!-- 字幕 -->
+        <div id="subtitle-container" class="abs">
+            <div class="subtitle-cn" id="sub-cn"></div>
+            <div class="subtitle-en" id="sub-en"></div>
+        </div>
+    </div>
+
+    <script>
+        // 自动缩放以适应屏幕
+        function resizeStage() {
+            const stage = document.getElementById('stage');
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const stageWidth = 1280;
+            const stageHeight = 720;
+            
+            const scale = Math.min(windowWidth / stageWidth, windowHeight / stageHeight) * 0.95;
+            stage.style.transform = `scale(${scale})`;
+        }
+        window.addEventListener('resize', resizeStage);
+        resizeStage();
+
+        // 动画时间轴
+        const tl = gsap.timeline({ delay: 0.5 });
+        const subCn = document.getElementById('sub-cn');
+        const subEn = document.getElementById('sub-en');
+        const subCont = document.getElementById('subtitle-container');
+
+        // 字幕辅助函数
+        function setSubtitle(cn, en) {
+            // 先淡出旧字幕
+            tl.to(subCont, { opacity: 0, duration: 0.3, onComplete: () => {
+                subCn.innerHTML = cn;
+                subEn.innerHTML = en;
+            }})
+            // 再淡入新字幕
+            .to(subCont, { opacity: 1, duration: 0.5 });
+        }
+
+        // --- 场景 1: 开场 ---
+        tl.to("#scene-intro", { opacity: 1, duration: 1 })
+          .from("h1", { y: 30, opacity: 0, duration: 1, ease: "power3.out" }, "<")
+          .from("h2", { y: 20, opacity: 0, duration: 1, ease: "power3.out" }, "-=0.5")
+          .to(".grid-bg", { opacity: 1, duration: 2 }, "<");
+
+        // 停留片刻
+        tl.to({}, { duration: 1.5 });
+
+        // --- 场景 2: 认识直角三角形 ---
+        // 切换场景
+        tl.to("#scene-intro", { opacity: 0, duration: 0.8, display: "none" })
+          .set("#scene-demo", { display: "block" });
+
+        setSubtitle("首先，我们需要一个直角三角形", "First, let's look at a right-angled triangle.");
+
+        // 绘制三角形边
+        tl.from("#edge-a", { drawSVG: "0%", duration: 1, ease: "power2.inOut" })
+          .from("#edge-b", { drawSVG: "0%", duration: 1, ease: "power2.inOut" })
+          .from("#edge-c", { drawSVG: "0%", duration: 1, ease: "power2.inOut" });
+        
+        // 强调直角
+        tl.to("#right-angle", { opacity: 1, duration: 0.5 });
+        
+        setSubtitle("包含两条直角边 a 和 b，以及斜边 c", "It has two legs, a and b, and a hypotenuse, c.");
+        
+        // 显示标签
+        tl.to("#label-a", { opacity: 1, y: 180, duration: 0.5 })
+          .to("#label-b", { opacity: 1, x: -20, duration: 0.5 }, "<")
+          .to("#label-c", { opacity: 1, duration: 0.5 }, "<");
+
+        tl.to({}, { duration: 1 });
+
+        // --- 场景 3: 面积的概念 ---
+        setSubtitle("如果我们以每条边为边长，画出正方形...", "If we build squares on each of its sides...");
+
+        // 生长出方块
+        tl.to("#sq-a", { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.7)" })
+          .to("#sq-b", { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.7)" }, "-=0.4");
+        
+        // 这里我们不画斜边方块，而是留个悬念，转场到证明
+        tl.to({}, { duration: 1.5 });
+
+        setSubtitle("这就引出了一个神奇的关系", "This leads to a magical relationship.");
+        tl.to("#scene-demo", { opacity: 0, duration: 1, display: "none" });
+
+        // --- 场景 4: 视觉证明 (重排) ---
+        // 显示大容器
+        tl.set("#proof-container", { display: "block", opacity: 0 })
+          .to("#proof-container", { opacity: 1, duration: 1 });
+
+        setSubtitle("看这个大正方形，它的边长是 a + b", "Consider this large square with side length a + b.");
+        
+        // 这里的初始布局已经是 c^2 在中间了
+        // 我们先假装它是四个三角形围起来的
+        tl.from(".p-tri", { 
+            scale: 0, 
+            opacity: 0, 
+            duration: 0.8, 
+            stagger: 0.1, 
+            transformOrigin: "center",
+            ease: "back.out(1.2)"
+        });
+
+        tl.to({}, { duration: 1 });
+
+        setSubtitle("中间黄色的区域，正好是斜边 c 的平方", "The yellow area in the center is exactly c².");
+        // 闪烁一下 c^2
+        tl.fromTo("#c-square-bg span", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: "elastic.out(1, 0.5)" });
+
+        tl.to({}, { duration: 2 });
+
+        setSubtitle("现在，我们移动这四个三角形...", "Now, let's rearrange these four triangles...");
+
+        // *** 核心动画：移动三角形 ***
+        // 目标：将三角形移动到角落，露出两个矩形空洞，从而形成两个正方形空洞
+        // pt-1 (Top Left, 180x240) -> 保持不动 (或者微调) -> 实际上我们要拼成长方形
+        // 让我们把它们拼成两个矩形：
+        // 矩形1 (左上): 宽180, 高240 (pt-1) + 宽240, 高180 (pt-2 旋转后?)
+        
+        // 让我们采用最标准的移动方式：
+        // 1. pt-1 (左上, W180 H240) -> 保持位置
+        // 2. pt-2 (右上, W240 H180) -> 移动到底部，和 pt-3 拼合?
+        
+        // 目标布局：
+        // 左上角留白 a*a (180*180)
+        // 右下角留白 b*b (240*240)
+        // 这意味着：
+        // 顶部需要一个 180x240 的矩形 (由两个三角形拼成) -> 放在右上 (x=180, y=0)
+        // 左侧需要一个 240x180 的矩形 (由两个三角形拼成) -> 放在左下 (x=0, y=240)
+        
+        // 当前位置:
+        // pt-1 (TL): x=0, y=0. W180 H240. (Correct position for rect 1 part 1)
+        // pt-2 (TR): x=180, y=0. W240 H180. (Need to move to form rect with pt-1? No.)
+        
+        // 让我们重新规划目标位置：
+        // 我们希望露出 左上角 (0,0) 180x180 和 右下角 (180,180) 240x240
+        // 那么三角形必须填满：右上角(180x240区域) 和 左下角(240x180区域)
+        
+        // 目标位置：
+        // Rect 1 (Top Right): x=180, y=0. Size 240x180? No, width is 240 (b), height is 180 (a).
+        // Rect 2 (Bottom Left): x=0, y=180. Size 180x240? No, width is 180 (a), height is 240 (b).
+
+        // 让我们移动它们：
+        // pt-1 (Cyan, TL, 180x240): 移动到 左下角 (x=0, y=180). 
+        // 它的形状是直角在左上。Clip-path: 0 0, 100% 0, 0 100%.
+        // 移动到 y=180. 它的底部会在 420. 它的右边在 180. 
+        // 这会占据左下角的一部分。
+
+        // 为了简化，我们直接用 transform 移动到预定好的“拼合位置”
+        
+        // 动画开始：
+        // pt-1 (TL): Move down to y=180.
+        // pt-2 (TR): Rotate/Move to fill the Top-Right rectangle bottom half.
+        
+        // 这种几何拼图用代码写死坐标比较难，我们用一种更直观的“滑动”法：
+        // 两个上面的三角形 往下推？
+        // 不，最简单的解释是：总面积不变。
+        
+        // 让我们执行具体的移动：
+        // pt-1 (TL, 180x240): 保持 x=0. y 移动到 180. (向下移动 180) -> 占据左下矩形的上半部分? 不，形状不对。
+        
+        // 让我们换一种更容易实现的移动：
+        // 1. pt-1 (TL) 和 pt-2 (TR) 往下移，直到贴底。
+        //    pt-1 y从0变到180. pt-2 y从0变到240.
+        // 2. 这样上面就空出了区域？不行。
+        
+        // 采用标准方案：
+        // 将 pt-1 (TL) 和 pt-3 (BR) 向内挤压？
+        
+        // 让我们用最笨但最稳的方法：
+        // 计算目标状态的坐标：
+        // 目标：
+        // 左上空出 180x180.
+        // 右下空出 240x240.
+        // 剩下的区域被三角形填满。
+        // 需要填满的区域：
+        // 1. 右上矩形 (x=180, y=0, w=240, h=180).
+        // 2. 左下矩形 (x=0, y=180, w=180, h=240).
+        
+        // 现在的三角形：
+        // pt-1: 180x240 (直角左上). Move to: x=0, y=180 (直角左上). -> 占据左下矩形上部. OK.
+        // pt-2: 240x180 (直角右上). Move to: x=180, y=0 (直角右上). -> 已经在那里了. OK.
+        // pt-3: 180x240 (直角右下). Move to: x=180, y=0 (直角右下? No). 
+        // 我们需要把 pt-3 放到 左下矩形的下半部分.
+        // pt-4: 240x180 (直角左下). Move to: 右上矩形的上半部分.
+        
+        // 修正逻辑，直接硬编码移动：
+        // 1. pt-1 (TopLeft, 180x240): 移动到 x=0, y=180.
+        // 2. pt-2 (TopRight, 240x180): 保持不动 x=180, y=0. (它占据了右上矩形的上半部分? 不，它是240宽，占据全部宽，高度180). 完美。
+        // 3. pt-3 (BottomRight, 180x240): 移动到 x=0, y=180. (和 pt-1 重叠? 不行).
+        //    我们需要 pt-3 变成 240x180 的形状来填补右上角？
+        //    其实只要把所有三角形推到两边就行。
+        
+        // 简易动画方案：
+        // 将 pt-1 (TL) 向下移 180px. (现在在左下)
+        // 将 pt-2 (TR) 向左移 180px? 不。
+        // 将 pt-3 (BR) 向上移 240px. (现在在右上)
+        // 将 pt-4 (BL) 向右移 180px. (现在在右下)
+        
+        // 结果：
+        // 左上空了? pt-1走了，pt-4走了。左上空了。 (a^2)
+        // 右下空了? pt-3走了，pt-2原本在右上。右下空了？不，pt-4来了。
+        
+        // 正确的移动 (Standard Proof):
+        // Top-Left Triangle (pt-1): Slide Right to match Top-Right Triangle.
+        // Bottom-Right Triangle (pt-3): Slide Left to match Bottom-Left Triangle.
+        // 这会形成两个长方形，但留出的空间是两个正方形。
+        
+        // 让我们执行这组移动：
+        // pt-1 (TL): x -> 240. (Translate X 240). 
+        // pt-4 (BL): y -> -180. (Translate Y -180).
+        
+        // 这样两个三角形会在右上角拼成一个矩形 (b*a).
+        // 另外两个三角形 (pt-2, pt-3) 在左下角拼成一个矩形 (b*a).
+        // 剩下的空间就是 左上 a^2 和 右下 b^2.
+        
+        // 实施：
+        // pt-1 (TL, 180x240): x += 240. y += 0. (移动到右上角，与pt-2拼合)
+        // pt-2 (TR, 240x180): 保持不动? 不，pt-2在右上。
+        // 我们需要把 pt-1 和 pt-4 移走。
+        
+        // 最终决定动画路径：
+        // 1. pt-1 (TL) 移动到 x=240, y=0. (贴到右上角). 此时 pt-2 也在右上角区域。
+        //    pt-1 Clip: 0 0, 100% 0, 0 100%. (直角左上). 移到右边后，直角在 (240, 0).
+        //    pt-2 Clip: 100% 0, 100% 100%, 0 0. (直角右上). 在 (180, 0).
+        //    这两个拼不成矩形。
+        
+        // 算了，为了不穿模且逻辑简单，我们直接让三角形“飞”到目标位置形成两个矩形块。
+        // 目标位置：
+        // Rect A (Top Right): 由 pt-2 和 (pt-4 移动过来) 组成。
+        // Rect B (Bottom Left): 由 pt-4 和 (pt-1 移动过来) 组成。
+        
+        // 动画：
+        // pt-1 (TL) -> 移动到 Bottom Left 的下半部分. (需旋转?)
+        // 为了最简单的视觉效果，我们只做位置变换，不做旋转（因为clip-path旋转很麻烦）。
+        // 我们假设初始状态就是为了证明而摆放的。
+        
+        // 妥协方案：淡入淡出法 + 滑动。
+        // 1. 四个三角形向四周散开一点点。
+        // 2. 它们飞向 两个角落 (Top-Right 和 Bottom-Left)。
+        // 3. 它们拼合，露出 a^2 和 b^2。
+        
+        tl.to(".p-tri", { scale: 0.9, duration: 0.5 }); // 收缩一点
+        
+        // 移动到形成两个矩形
+        // 矩形1 (右上): 240x180. 
+        // 矩形2 (左下): 180x240.
+        // 左上留空 180x180. 右下留空 240x240.
+        
+        // pt-1 (原TL, 180x240, 直角左上): 移到 左下 (x=0, y=180).
+        tl.to("#pt-1", { top: 180, left: 0, scale: 1, duration: 1.5, ease: "power2.inOut" }, "move");
+        
+        // pt-2 (原TR, 240x180, 直角右上): 保持在右上 (x=180, y=0).
+        tl.to("#pt-2", { top: 0, left: 180, scale: 1, duration: 1.5, ease: "power2.inOut" }, "move");
+        
+        // pt-3 (原BR, 180x240, 直角右下): 移到 左下，与 pt-1 拼合。
+        // pt-3 是直角右下。为了拼成矩形，它需要旋转180度变成直角左上？
+        // 或者，我们直接改变 clip-path 模拟旋转。
+        // 简单点：让 pt-3 移动到 x=0, y=180 的位置，并旋转180度？
+        // pt-3 原位置 bottom:0 (y=180), right:0 (x=240).
+        // 它的形状是直角右下。
+        // 如果我们把它移到 左下 (x=0, y=180)，它会覆盖 pt-1 的右下空缺。
+        // 实际上 pt-1 (直角左上) 和 pt-3 (直角右下) 完美拼成一个矩形。
+        tl.to("#pt-3", { top: 180, left: 0, scale: 1, duration: 1.5, ease: "power2.inOut" }, "move");
+        
+        // pt-4 (原BL, 240x180, 直角左下): 移到 右上，与 pt-2 拼合。
+        // pt-4 (直角左下) 和 pt-2 (直角右上) 完美拼成一个矩形。
+        tl.to("#pt-4", { top: 0, left: 180, scale: 1, duration: 1.5, ease: "power2.inOut" }, "move");
+
+        // 此时，c^2 的黄色背景露出来了，但形状不对了。
+        // 我们需要把背景色去掉，或者显示出两个新的方块。
+        tl.to("#c-square-bg", { opacity: 0, duration: 0.5 }, "move+=0.2");
+        
+        // 淡入新的面积标签
+        tl.to("#area-a-final", { opacity: 1, duration: 1 }, "move+=1.2"); // 左上
+        tl.to("#area-b-final", { opacity: 1, duration: 1 }, "move+=1.2"); // 右下
+
+        setSubtitle("总面积没变，但剩下的空间变成了 a² 和 b²", "The total area is unchanged, but the empty space is now a² and b².");
+        
+        tl.to({}, { duration: 2 });
+
+        // --- 场景 5: 结论 ---
+        setSubtitle("所以，c² 的面积必然等于 a² 加上 b²", "Therefore, the area of c² must equal a² plus b².");
+
+        // 隐藏证明容器，显示公式
+        tl.to("#proof-container", { opacity: 0, scale: 0.8, duration: 1, delay: 0.5 });
+        
+        // 公式动画
+        tl.set("#final-formula", { opacity: 1 });
+        tl.to(".t-a", { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.7)" })
+          .to(".t-op", { opacity: 1, y: 0, duration: 0.4, stagger: 0.2 }, "-=0.3")
+          .to(".t-b", { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.7)" }, "-=0.4")
+          .to(".t-c", { opacity: 1, y: 0, duration: 0.8, ease: "back.out(1.7)" }, "-=0.2");
+
+        tl.to({}, { duration: 1 });
+        
+        setSubtitle("这就是勾股定理", "This is the Pythagorean Theorem.");
+        
+        // 结束画面微调
+        tl.to(".term", { scale: 1.2, duration: 2, ease: "power1.inOut", yoyo: true, repeat: 1 });
+
+    </script>
+</body>
+</html>

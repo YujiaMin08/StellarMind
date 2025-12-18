@@ -1,0 +1,55 @@
+# Environment Variables (IMPORTANT: Contains API Keys)
+.env
+.env.local
+.env.production
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Cache
+cache/
+*.cache
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+.temp/
+temp/
+
+# Static generated files (if any)
+static/images/*.png
+static/images/*.jpg
+!static/images/starlight-icon.svg
+
+# Video outputs (large files - store separately)
+static/demo/videos/*.mp4
+static/videos/*.mp4
+
+# Test files
+test_*.py
+*_test.py
